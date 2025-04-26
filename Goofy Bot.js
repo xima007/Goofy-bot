@@ -881,7 +881,7 @@ client.on("messageCreate", async (message) => {
         } catch (error) {
           console.error("❌ Erreur lors de l'envoi du message automatique :", error);
         }
-      }, 10000); // Envoie toutes les 10 secondes
+      }, 60000); // Envoie toutes les 60 secondes
 
       return message.reply("✅ L'envoi automatique de `gp!ping` a été activé.");
     } else if (action === "off") {
