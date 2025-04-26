@@ -783,6 +783,119 @@ client.on("messageCreate", async (message) => {
 
     // Suppression du message de commande
     await message.delete();
+  } else if (message.content.startsWith(`!message`)) {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+      const errorMsg = await message.reply(
+        "❌ Vous n'avez pas la permission d'utiliser cette commande.",
+      );
+      setTimeout(() => errorMsg.delete(), 10000);
+      setTimeout(() => message.delete(), 10000);
+      return;
+    }
+
+    const args = message.content.split(" ");
+    const channelMention = message.mentions.channels.first();
+    const text = args.slice(2).join(" ");
+
+    if (!channelMention) {
+      const errorMsg = await message.reply(
+        "❌ Veuillez mentionner un salon valide (#salon).",
+      );
+      setTimeout(() => errorMsg.delete(), 10000);
+      setTimeout(() => message.delete(), 10000);
+      return;
+    }
+
+    if (!text) {
+      const errorMsg = await message.reply(
+        "❌ Veuillez fournir un message à envoyer.",
+      );
+      setTimeout(() => errorMsg.delete(), 10000);
+      setTimeout(() => message.delete(), 10000);
+      return;
+    }
+
+    if (!channelMention.permissionsFor(client.user).has([
+      PermissionsBitField.Flags.ViewChannel,
+      PermissionsBitField.Flags.SendMessages,
+    ])) {
+      const errorMsg = await message.reply(
+        "❌ Le bot n'a pas les permissions nécessaires pour envoyer un message dans ce salon.",
+      );
+      setTimeout(() => errorMsg.delete(), 10000);
+      setTimeout(() => message.delete(), 10000);
+      return;
+    }
+
+    try {
+      await channelMention.send(text);
+      await message.reply(`✅ Message envoyé dans ${channelMention}.`);
+      setTimeout(() => message.delete(), 5000);
+    } catch (error) {
+      console.error("❌ Erreur lors de l'envoi du message :", error);
+      const errorMsg = await message.reply(
+        "❌ Une erreur est survenue lors de l'envoi du message.",
+      );
+      setTimeout(() => errorMsg.delete(), 10000);
+    }
+  }
+
+  // Variable pour stocker l'intervalle
+  let autoPingInterval = null;
+
+  if (message.content.startsWith(`!auto`)) {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+      const errorMsg = await message.reply(
+        "❌ Vous n'avez pas la permission d'utiliser cette commande.",
+      );
+      setTimeout(() => errorMsg.delete(), 10000);
+      setTimeout(() => message.delete(), 10000);
+      return;
+    }
+
+    const args = message.content.split(" ");
+    const action = args[1];
+
+    if (action === "on") {
+      if (autoPingInterval) {
+        return message.reply("✅ L'envoi automatique est déjà activé.");
+      }
+
+      const channel = message.guild.channels.cache.get("1365819632270704660");
+      if (!channel) {
+        return message.reply("❌ Le salon spécifié est introuvable.");
+      }
+
+      if (!channel.permissionsFor(client.user).has([
+        PermissionsBitField.Flags.ViewChannel,
+        PermissionsBitField.Flags.SendMessages,
+      ])) {
+        return message.reply(
+          "❌ Le bot n'a pas les permissions nécessaires pour envoyer des messages dans ce salon.",
+        );
+      }
+
+      autoPingInterval = setInterval(async () => {
+        try {
+          await channel.send("gp!ping");
+        } catch (error) {
+          console.error("❌ Erreur lors de l'envoi du message automatique :", error);
+        }
+      }, 10000); // Envoie toutes les 10 secondes
+
+      return message.reply("✅ L'envoi automatique de `gp!ping` a été activé.");
+    } else if (action === "off") {
+      if (!autoPingInterval) {
+        return message.reply("❌ L'envoi automatique n'est pas activé.");
+      }
+
+      clearInterval(autoPingInterval);
+      autoPingInterval = null;
+
+      return message.reply("✅ L'envoi automatique de `gp!ping` a été désactivé.");
+    } else {
+      return message.reply("❌ Utilisation invalide. Utilisez `!auto on` ou `!auto off`.");
+    }
   }
 });
 
