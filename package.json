@@ -1,0 +1,13 @@
+{
+    "name": "goofy-bot",
+    "version": "1.0.0",
+    "description": "Mon bot Discord",
+    "main": "Goofy Bot.js",
+    "scripts": {
+      "start": "node \"Goofy Bot.js\""
+    },
+    "dependencies": {
+      "discord.js": "^14.0.0"
+    }
+  }
+  
